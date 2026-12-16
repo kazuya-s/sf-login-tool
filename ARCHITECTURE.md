@@ -25,7 +25,15 @@ src/
 │   ├── popup/
 │   │   ├── index.html
 │   │   ├── main.tsx
-│   │   └── App.tsx                # 組織一覧・検索・ログイン・設定（全機能をPopupに統合）
+│   │   ├── App.tsx                # 画面の切替（一覧・追加/編集・設定）、ヘッダー、検索、ログイン要求
+│   │   ├── OrgList.tsx            # 組織一覧：グループ見出し・開閉・ドラッグ&ドロップ・コピーメニューの状態
+│   │   ├── OrgRow.tsx             # 組織 1 行（種別バッジ・ログインボタン・コピーメニュー）
+│   │   ├── icons.tsx              # SVG アイコン
+│   │   ├── types.ts               # ポップアップ内の型（PopupView・LoginStatus・DropPosition）
+│   │   └── settings/
+│   │       ├── SettingsPanel.tsx          # 設定画面（言語・テーマ・セキュリティ・データ・情報）
+│   │       ├── MasterPasswordToggle.tsx   # マスターパスワードの有効化/無効化
+│   │       └── ImportExportSection.tsx    # JSON インポート・エクスポート
 │   ├── components/
 │   │   ├── MasterPasswordForm.tsx # 解錠・初期化フォーム
 │   │   ├── OrgForm.tsx            # 組織追加・編集フォーム
@@ -42,14 +50,22 @@ src/
 │       ├── useAppSettings.tsx     # React Context（言語・テーマ・masterPasswordEnabled）
 │       └── i18n.ts               # 日本語 / English 翻訳テーブル
 └── tests/
+    ├── helpers/
+    │   └── popup.tsx              # ポップアップ UI テスト用ハーネス（Vault のモック・chrome スタブ・操作ヘルパー）
     ├── crypto.test.ts
     ├── storage.test.ts
     ├── vault.test.ts
     ├── orgs.test.ts
     ├── importExport.test.ts
     ├── url.test.ts
-    └── i18n.test.ts
+    ├── cookies.test.ts
+    ├── i18n.test.ts
+    ├── popupApp.test.tsx          # 一覧・ログイン・検索・コピー・編集/削除・設定画面
+    ├── popupDnd.test.tsx          # グループ・組織のドラッグ&ドロップ
+    └── popupGroupAdd.test.tsx     # グループ見出しの ＋ ボタン
 ```
+
+ポップアップの UI テストは `tests/helpers/popup.tsx` の `mountPopup` で描画する。`useVault` はテストファイル側で `vi.mock('../src/lib/useVault', async () => (await import('./helpers/popup')).vaultMockModule)` としてインメモリの Vault に差し替える。
 
 ## 権限
 
