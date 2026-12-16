@@ -19,7 +19,7 @@ const KIND_COLOR: Record<string, string> = {
   production: '#0070d2', sandbox: '#27ae60', mydomain: '#8e44ad', developer: '#e67e22',
 }
 
-type PopupView = 'list' | 'add' | { mode: 'edit'; org: Org } | 'settings'
+type PopupView = 'list' | 'add' | { mode: 'add'; group: string } | { mode: 'edit'; org: Org } | 'settings'
 type LoginStatus = {
   orgId: string; state: 'loading' | 'done' | 'error'
   target?: LoginTarget; error?: string; loginBaseUrl?: string
@@ -169,6 +169,8 @@ function renderOrgRows(
         style={{ ...s.groupHeader, ...dropStyle(headerPos), ...(groupDragging === groupName ? s.groupHeaderDragging : {}) }}>
         <span style={s.groupDragHandle}>⠿</span>
         <span style={{ flex: 1 }}>{groupName}</span>
+        <button className="sf-icon-btn" style={s.groupAddBtn} title={t.addOrgToGroup(groupName)}
+          onClick={e => { e.stopPropagation(); setView({ mode: 'add', group: groupName }) }}>＋</button>
         <span style={s.groupCount}>{groupOrgs.length}</span>
         <span style={{ ...s.groupChevron, transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}>▾</span>
       </li>
@@ -560,8 +562,9 @@ function PopupContent() {
 
   const inList = view === 'list'
   const inSettings = view === 'settings'
-  const inForm = view === 'add' || (typeof view === 'object' && view.mode === 'edit')
+  const inForm = view === 'add' || typeof view === 'object'
   const editOrg = typeof view === 'object' && view.mode === 'edit' ? view.org : undefined
+  const addGroup = typeof view === 'object' && view.mode === 'add' ? view.group : undefined
 
   return (
     <div style={{ ...s.container, ...themeStyle }}>
@@ -599,7 +602,7 @@ function PopupContent() {
       {/* Org form */}
       {inForm && (
         <div style={s.orgFormWrap}>
-          <OrgForm initial={editOrg} groups={existingGroups} onSave={handleSave}
+          <OrgForm initial={editOrg} defaultGroup={addGroup} groups={existingGroups} onSave={handleSave}
             onCancel={() => setView('list')}
             onDelete={editOrg ? () => handleDelete(editOrg) : undefined} />
         </div>
@@ -694,6 +697,7 @@ const s: Record<string, React.CSSProperties> = {
   groupHeaderDragging: { opacity: 0.4 },
   groupDragHandle: { fontSize: 12, color: 'var(--drag-handle)', lineHeight: 1, flexShrink: 0, cursor: 'grab' },
   groupCount: { background: 'var(--border)', color: 'var(--text-muted)', fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 8, lineHeight: '14px', flexShrink: 0 },
+  groupAddBtn: { background: 'none', border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '0 4px', color: 'var(--text-muted)', lineHeight: '14px', flexShrink: 0 },
   groupChevron: { fontSize: 12, color: 'var(--text-muted)', lineHeight: 1, flexShrink: 0, transition: 'transform 0.15s ease' },
   item: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px 7px 9px', borderBottom: '1px solid var(--border-light)', cursor: 'grab', background: 'var(--bg)' },
   dropBefore: { borderTop: '2px solid var(--primary)' },

@@ -10,6 +10,7 @@ const TRANSLATIONS = {
     loading: '読み込み中...',
     // Header
     addOrg: '組織を追加',
+    addOrgToGroup: (group: string) => `「${group}」に組織を追加`,
     settingsTitle: '設定',
     backToList: '一覧に戻る',
     lock: 'ロック',
@@ -135,6 +136,7 @@ const TRANSLATIONS = {
   en: {
     loading: 'Loading...',
     addOrg: 'Add Org',
+    addOrgToGroup: (group: string) => `Add Org to "${group}"`,
     settingsTitle: 'Settings',
     backToList: 'Back',
     lock: 'Lock',
