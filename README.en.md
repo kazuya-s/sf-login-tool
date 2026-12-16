@@ -11,7 +11,7 @@ A Chrome extension for one-click login to multiple Salesforce orgs.
 - **One-click login** — Opens the Salesforce login page, auto-fills credentials, and clicks the login button
 - **Multi-org management** — Supports Production, Sandbox, Developer Edition, and My Domain orgs
 - **Search** — Filter the org list by name, username, or group
-- **Group management** — Organize orgs into groups with drag-and-drop reordering and collapsible headers
+- **Group management** — Organize orgs into groups with drag-and-drop reordering and collapsible headers. Use the ＋ on a group header to add an org to that group
 - **Copy username/password** — Click an org name to open a menu for copying credentials
 - **Encrypted local storage** — AES-GCM-256 + PBKDF2-SHA256 encryption. No data is sent to any server
 - **Master password** — When enabled, org credentials require a master password to access. Can be enabled/disabled/changed from Settings. Auto-locks when the browser closes
@@ -24,23 +24,25 @@ A Chrome extension for one-click login to multiple Salesforce orgs.
 
 ## Installation
 
-Not yet published on the Chrome Web Store. Load as an unpacked extension.
+### From the Chrome Web Store (recommended)
 
-### Steps
+1. Search for "KS SF Login" on the [Chrome Web Store](https://chromewebstore.google.com/)
+2. Click **Add to Chrome**
 
-1. Clone this repository
-2. Build the extension (see below) to generate the `dist/` folder
-3. Open `chrome://extensions/` in Chrome
-4. Enable **Developer mode** (top-right toggle)
-5. Click **Load unpacked** and select the `dist/` folder
+### Load manually (development or pre-release builds)
+
+1. Download `ks-sf-login-vX.Y.Z.zip` from [Releases](https://github.com/kazuya-s/sf-login-tool/releases) and extract it (or clone this repository and build it; see below)
+2. Open `chrome://extensions/` in Chrome
+3. Enable **Developer mode** (top-right toggle)
+4. Click **Load unpacked** and select the extracted `ks-sf-login-vX.Y.Z` folder (or `dist/` if you built it)
 
 ## Usage
 
 ### Initial Setup
 
 1. Click the extension icon in the toolbar
-2. Set a master password (8+ characters)
-3. Click ⚙ → Add your first org
+2. Click the ＋ button in the header to add an org
+3. Optionally, enable a master password under ⚙ → Security (disabled by default)
 
 ### Adding an Org
 
