@@ -98,8 +98,6 @@ type Vault = {
   collapsedGroups?: string[]  // 折りたたみ中のグループ名
 }
 
-type Settings = { autoLockMinutes: number }  // 現在未使用（将来の自動ロック用）
-
 type LoginResult =
   | { ok: true }
   | { ok: false; error: string }

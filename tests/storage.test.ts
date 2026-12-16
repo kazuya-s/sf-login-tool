@@ -2,31 +2,30 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   saveVault,
   loadVault,
-  saveSettings,
-  loadSettings,
-  clearAll,
-  DEFAULT_SETTINGS,
+  saveSessionPassword,
+  loadSessionPassword,
+  clearSessionPassword,
 } from '../src/lib/storage'
 import type { EncryptedBlob } from '../src/lib/crypto'
 
-function makeChromeMock() {
+function makeArea() {
   const store: Record<string, unknown> = {}
   return {
-    storage: {
-      local: {
-        set: vi.fn(async (items: Record<string, unknown>) => {
-          Object.assign(store, items)
-        }),
-        get: vi.fn(async (key: string) => {
-          return { [key]: store[key] }
-        }),
-        clear: vi.fn(async () => {
-          for (const k of Object.keys(store)) delete store[k]
-        }),
-        _store: store,
-      },
-    },
+    set: vi.fn(async (items: Record<string, unknown>) => {
+      Object.assign(store, items)
+    }),
+    get: vi.fn(async (key: string) => {
+      return { [key]: store[key] }
+    }),
+    remove: vi.fn(async (key: string) => {
+      delete store[key]
+    }),
+    _store: store,
   }
+}
+
+function makeChromeMock() {
+  return { storage: { local: makeArea(), session: makeArea() } }
 }
 
 const sampleBlob: EncryptedBlob = {
@@ -36,8 +35,11 @@ const sampleBlob: EncryptedBlob = {
 }
 
 describe('storage', () => {
+  let mock: ReturnType<typeof makeChromeMock>
+
   beforeEach(() => {
-    vi.stubGlobal('chrome', makeChromeMock())
+    mock = makeChromeMock()
+    vi.stubGlobal('chrome', mock)
   })
 
   describe('vault', () => {
@@ -58,29 +60,21 @@ describe('storage', () => {
     })
   })
 
-  describe('settings', () => {
-    it('returns defaults when no settings are stored', async () => {
-      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS)
+  describe('session password', () => {
+    it('returns null when no password is stored', async () => {
+      expect(await loadSessionPassword()).toBeNull()
     })
 
-    it('saves and loads settings', async () => {
-      await saveSettings({ autoLockMinutes: 15 })
-      expect(await loadSettings()).toEqual({ autoLockMinutes: 15 })
+    it('saves and loads the password in session storage only', async () => {
+      await saveSessionPassword('secret')
+      expect(await loadSessionPassword()).toBe('secret')
+      expect(Object.values(mock.storage.local._store)).not.toContain('secret')
     })
 
-    it('merges missing fields with defaults', async () => {
-      await chrome.storage.local.set({ settings: {} })
-      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS)
-    })
-  })
-
-  describe('clearAll', () => {
-    it('removes vault and settings', async () => {
-      await saveVault(sampleBlob)
-      await saveSettings({ autoLockMinutes: 30 })
-      await clearAll()
-      expect(await loadVault()).toBeNull()
-      expect(await loadSettings()).toEqual(DEFAULT_SETTINGS)
+    it('clears the password', async () => {
+      await saveSessionPassword('secret')
+      await clearSessionPassword()
+      expect(await loadSessionPassword()).toBeNull()
     })
   })
 })
