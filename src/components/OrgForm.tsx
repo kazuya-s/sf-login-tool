@@ -8,17 +8,19 @@ import { isValidMyDomainUrl } from '../lib/url'
 type Props = {
   initial?: Org
   groups?: string[]
+  // Group preselected when adding a new org (ignored when editing).
+  defaultGroup?: string
   onSave: (input: OrgInput) => void
   onCancel: () => void
   onDelete?: () => void
 }
 
-export function OrgForm({ initial, groups = [], onSave, onCancel, onDelete }: Props) {
+export function OrgForm({ initial, groups = [], defaultGroup, onSave, onCancel, onDelete }: Props) {
   const { settings } = useAppSettings()
   const t = getT(settings.lang)
   const [label, setLabel] = useState(initial?.label ?? '')
   const [kind, setKind] = useState<OrgKind>(initial?.kind ?? 'production')
-  const [group, setGroup] = useState(initial?.group ?? 'default')
+  const [group, setGroup] = useState(initial?.group ?? defaultGroup ?? 'default')
   const [myDomainUrl, setMyDomainUrl] = useState(initial?.myDomainUrl ?? '')
   const [username, setUsername] = useState(initial?.username ?? '')
   const [password, setPassword] = useState(initial?.password ?? '')
