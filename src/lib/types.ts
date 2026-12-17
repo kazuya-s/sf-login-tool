@@ -20,10 +20,6 @@ export type Vault = {
   collapsedGroups?: string[]
 }
 
-export type Settings = {
-  autoLockMinutes: number
-}
-
 export type LoginResult =
   | { ok: true }
   | { ok: false; error: string }
