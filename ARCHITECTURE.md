@@ -203,6 +203,14 @@ My Domain URL は `isValidMyDomainUrl()`（`lib/url.ts`）で検証する。`htt
 - `DOMParser` は MV3 Service Worker で使用不可のため、Salesforce の HTML パースは別途 `login.ts`（直接 POST 方式）に実装済みだったが現在は未使用。autofill 方式はフォーム DOM を直接操作するため HTML パースが不要
 - 資格情報の注入先を `*.salesforce.com` に限定する。`*.force.com`（Visualforce・Lightning・旧 Sites など）は組織側が作成したコンテンツを配信できるため、`host_permissions` に含まれていても注入しない。ログイン先と異なるホストでも `*.salesforce.com` 内なら許可するのは、旧 Sandbox ドメインから `*.sandbox.my.salesforce.com` へのリダイレクトなどに対応するため
 - autofill 方式はサイト改変に強い反面、Salesforce がスクリプト注入を制限した場合に壊れる
+- `chrome.scripting.executeScript` に渡す関数（`func`）はページへソース文字列として送られるため、Service Worker 側の変数・import を参照してはいけない。必要な値はすべて `args` で渡す
+
+### テスト（`tests/serviceWorker.test.ts`）
+
+- `tests/helpers/serviceWorker.ts` の `startServiceWorker()` が偽の `chrome` を入れて Service Worker を毎回読み込み直し、LOGIN メッセージの送信・タブのページ読み込み・タブを閉じる操作を再現する
+- ログインページは jsdom の DOM で再現し、注入される関数を実際に動かして入力・クリックを確認する。偽の `executeScript` は `func.toString()` から関数を作り直して実行するため、上記の「外側の変数を参照しない」制約に違反するとテストが失敗する
+- ページ遷移は `<body>` を新しいものに差し替えて再現する（前のページで仕掛けた MutationObserver が次のページに作用しないようにするため）
+- Vault（`openVault` / `persistVault`）とセッションパスワードは `vi.mock` で差し替え、暗号処理は実行しない
 
 ## 開発コマンド
 
